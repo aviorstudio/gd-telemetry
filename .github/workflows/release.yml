@@ -16,13 +16,13 @@ concurrency:
 jobs:
   release:
     name: Release
-    uses: nicodes/cookbook/.github/workflows/release-addon-api-key.yml@7020748ab255d1200661e64b554419ac3839e220
+    uses: nicodes/cookbook/.github/workflows/release-addon-api-key.yml@c931d5e38af1b21a11ebd71ad4c6f8254c24c112
     permissions:
       contents: write
       actions: read
       pull-requests: read
     with:
-      cookbook-ref: 7020748ab255d1200661e64b554419ac3839e220
+      cookbook-ref: c931d5e38af1b21a11ebd71ad4c6f8254c24c112
       mode: release
       bump: ${{ inputs.bump }}
     secrets:

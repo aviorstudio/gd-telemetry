@@ -1,6 +1,6 @@
 # Generated cookbook caller. Change recipe data and regenerate.
 name: Build and test
-run-name: "Build and test · ${{ github.event.pull_request.number && format('PR #{0}', github.event.pull_request.number) || inputs.source || github.ref_name }}"
+run-name: "Build and test · ${{ github.event.pull_request.number && format('{0}PR #{1}', github.event.pull_request.draft && 'Draft ' || '', github.event.pull_request.number) || inputs.source || github.ref_name }}"
 'on':
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
@@ -22,7 +22,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build-test:
-    name: Build and test
+    name: ${{ case(github.event.pull_request.draft == true, 'Draft - ', '') }}Build and test
+    if: ${{ !(github.event_name == 'pull_request' && github.event.pull_request.draft) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
@@ -35,19 +36,19 @@ jobs:
     steps:
       - name: Prepare
         timeout-minutes: 20
-        uses: nicodes/cookbook/prepare@7020748ab255d1200661e64b554419ac3839e220
+        uses: nicodes/cookbook/prepare@c931d5e38af1b21a11ebd71ad4c6f8254c24c112
         with:
-          cookbook-ref: ${{ inputs.cookbook || '7020748ab255d1200661e64b554419ac3839e220' }}
+          cookbook-ref: ${{ inputs.cookbook || 'c931d5e38af1b21a11ebd71ad4c6f8254c24c112' }}
           source: ${{ inputs.source || github.sha }}
       - name: Build
         timeout-minutes: 30
-        uses: nicodes/cookbook/build@7020748ab255d1200661e64b554419ac3839e220
+        uses: nicodes/cookbook/build@c931d5e38af1b21a11ebd71ad4c6f8254c24c112
       - name: Test
         timeout-minutes: 30
-        uses: nicodes/cookbook/test@7020748ab255d1200661e64b554419ac3839e220
+        uses: nicodes/cookbook/test@c931d5e38af1b21a11ebd71ad4c6f8254c24c112
       - name: Finish
         if: always()
         timeout-minutes: 5
-        uses: nicodes/cookbook/finish@7020748ab255d1200661e64b554419ac3839e220
+        uses: nicodes/cookbook/finish@c931d5e38af1b21a11ebd71ad4c6f8254c24c112
         with:
           status: ${{ job.status }}
