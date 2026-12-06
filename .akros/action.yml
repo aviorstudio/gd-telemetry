@@ -1,0 +1,20 @@
+name: Akros
+description: Set up the app's pinned Akros toolchain
+inputs:
+  task:
+    description: Setup, binary-only, or attest mode
+    default: setup
+  cache:
+    description: Space-separated caches for the app
+    default: ""
+  subject-path:
+    description: Files to attest in attest mode
+    default: ""
+runs:
+  using: composite
+  steps:
+    - uses: nicodes/akros/actions/app@c1c73210d51dd13bcc9e26b0ce00dd5b85c4d119  # v0.0.12
+      with:
+        task: ${{ inputs.task }}
+        cache: ${{ inputs.cache }}
+        subject-path: ${{ inputs.subject-path }}

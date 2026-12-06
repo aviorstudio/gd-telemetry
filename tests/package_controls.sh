@@ -1,16 +1,17 @@
 #!/bin/bash
 set -euo pipefail
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-ARCHIVE="${1:?release ZIP required}"
+ARCHIVE=$(realpath -e -- "${1:?release ZIP required}")
 GODOT="${GODOT_BIN:-godot}"
-python3 "${TOOLS_ROOT:?Pinned cookbook required}/helpers/addon-package.py" verify --manifest "$ROOT/package.files" --archive "$ARCHIVE"
+(cd "$ROOT" && akros package --verify-addon "$ARCHIVE")
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 python3 - "$ARCHIVE" "$tmp" <<'PY'
 import pathlib, stat, sys, zipfile
 archive, root = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
-for name, member, symlink in (("traversal.zip", "../escape", False), ("undeclared.zip", "extra.txt", False), ("symlink.zip", "link", True)):
-    out = root / name
+for name, member, symlink in (("traversal", "../escape", False), ("undeclared", "extra.txt", False), ("symlink", "link", True)):
+    out = root / name / archive.name
+    out.parent.mkdir()
     with zipfile.ZipFile(out, "w") as z:
         if name == "undeclared.zip":
             with zipfile.ZipFile(archive) as source:
@@ -22,12 +23,13 @@ for name, member, symlink in (("traversal.zip", "../escape", False), ("undeclare
             info.external_attr = (stat.S_IFLNK | 0o777) << 16
         z.writestr(info, b"x")
 PY
-for bad in "$tmp"/*.zip; do
-    if python3 "${TOOLS_ROOT:?Pinned cookbook required}/helpers/addon-package.py" verify --manifest "$ROOT/package.files" --archive "$bad"; then
+for bad in "$tmp"/*/*.zip; do
+    (cd "$(dirname "$bad")" && sha256sum "$(basename "$bad")" > checksums.txt)
+    if (cd "$ROOT" && akros package --verify-addon "$bad"); then
         echo "unsafe package unexpectedly passed: $bad" >&2
         exit 1
     fi
-    echo "EXPECTED_PACKAGE_FAILURE:$(basename "$bad")"
+    echo "EXPECTED_PACKAGE_FAILURE:$(basename "$(dirname "$bad")").zip"
 done
 project="$tmp/project"
 addon="$project/addons/@aviorstudio_gd-telemetry"

@@ -1,0 +1,77 @@
+name: ci
+run-name: >-
+  ${{ inputs.head != '' && format('validate #{0} {1} {2}', inputs.pr, inputs.head, inputs.source) || 'ci' }}
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  merge_group:
+    types: [checks_requested]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      source:
+        description: Expected merged main revision
+        type: string
+        required: false
+      pr:
+        description: Pull request number for proposed merge validation
+        type: string
+      head:
+        description: Expected dependency pull request head
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: ci-${{ inputs.head || github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    name: >-
+      ${{ github.event.pull_request.draft == true && 'Draft - Build and test' || inputs.head != '' && 'Validate dependency merge' || 'Build and test' }}
+    if: github.event.pull_request.draft != true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: ${{ inputs.head != '' && '0' || '1' }}
+          persist-credentials: false
+      - name: Confirm dispatched source
+        if: github.event_name == 'workflow_dispatch' && inputs.source != ''
+        env:
+          AKROS_EXPECTED_SOURCE: ${{ inputs.source }}
+        run: test "$GITHUB_SHA" = "$AKROS_EXPECTED_SOURCE"
+      - name: Prepare proposed dependency merge
+        id: merge
+        if: inputs.head != ''
+        env:
+          AKROS_BASE: ${{ inputs.source }}
+          AKROS_HEAD: ${{ inputs.head }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_ACTOR" = 'github-actions[bot]'
+          test "$GITHUB_REF" = refs/heads/main
+          test "$GITHUB_SHA" = "$AKROS_BASE"
+          test "$(git rev-parse HEAD)" = "$AKROS_BASE"
+          [[ "$AKROS_HEAD" =~ ^[0-9a-f]{40}$ ]]
+          git -c user.name=Akros -c user.email=akros@example.invalid -c commit.gpgsign=false \
+            merge --no-ff --no-edit "$AKROS_HEAD"
+          test "$(git show -s --format=%P HEAD)" = "$AKROS_BASE $AKROS_HEAD"
+          printf 'tree=%s\n' "$(git show -s --format=%T HEAD)" >> "$GITHUB_OUTPUT"
+      - uses: ./.akros
+      - run: mise run setup
+      - run: mise run build
+      - run: mise run test
+      - name: Validated tree ${{ steps.merge.outputs.tree }}
+        if: inputs.head != ''
+        env:
+          AKROS_TREE: ${{ steps.merge.outputs.tree }}
+        run: |
+          set -euo pipefail
+          test "$(git show -s --format=%T HEAD)" = "$AKROS_TREE"
+          git diff --quiet HEAD --

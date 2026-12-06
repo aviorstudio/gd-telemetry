@@ -1,29 +1,134 @@
-# Generated cookbook caller. Change recipe data and regenerate.
-name: Release
-run-name: "Release · ${{ inputs.bump }}"
-'on':
+name: release
+on:
   workflow_dispatch:
     inputs:
       bump:
-        description: Version bump; plugin.cfg must already match
+        description: Version increment matching the add-on plugin version
         type: choice
         default: patch
         options: [patch, minor, major]
+
 permissions: {}
+
 concurrency:
-  group: release-${{ github.repository }}
+  group: release
   cancel-in-progress: false
+
 jobs:
-  release:
-    name: Release
-    uses: nicodes/cookbook/.github/workflows/release-addon-api-key.yml@c931d5e38af1b21a11ebd71ad4c6f8254c24c112
+  identity:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.identity.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: ./.akros
+        with:
+          task: binary-only
+      - id: identity
+        env:
+          BUMP: ${{ inputs.bump }}
+        run: akros release plan --tag-prefix 'v' --first 0.0.1 --bump "$BUMP" --version-file addon/plugin.cfg
+
+  validate:
+    needs: identity
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.akros
+      - run: mise run setup
+      - run: mise run build
+      - run: mise run test
+      - run: cp -- dist/checksums.txt 'dist/@aviorstudio_gd-telemetry.zip.sha256'
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release-assets
+          path: |
+            dist/@aviorstudio_gd-telemetry.zip
+            dist/checksums.txt
+            dist/installed-tree.sha256
+            dist/@aviorstudio_gd-telemetry.zip.sha256
+          if-no-files-found: error
+
+  accept:
+    needs: [identity, validate]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-assets
+          path: release-dist
+      - uses: ./.akros
+        with:
+          task: attest
+          subject-path: release-dist/*
+      - env:
+          TAG: ${{ needs.identity.outputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: akros release accept --tag "$TAG" --assets release-dist --addon '@aviorstudio_gd-telemetry' --addon-checksum true --evidence-assets 'installed-tree.sha256'
+
+  publish:
+    needs: [identity, accept]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
     permissions:
       contents: write
-      actions: read
-      pull-requests: read
-    with:
-      cookbook-ref: c931d5e38af1b21a11ebd71ad4c6f8254c24c112
-      mode: release
-      bump: ${{ inputs.bump }}
-    secrets:
-      gdam-key: ${{ secrets.GDAM_API_KEY }}
+      attestations: read
+    outputs:
+      asset: ${{ steps.release.outputs.asset }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.akros
+        with:
+          task: binary-only
+      - uses: actions/download-artifact@v8
+        with:
+          name: release-assets
+          path: release-dist
+      - id: release
+        env:
+          TAG: ${{ needs.identity.outputs.tag }}
+          GH_TOKEN: ${{ github.token }}
+        run: akros release publish --tag "$TAG" --assets release-dist --addon '@aviorstudio_gd-telemetry' --addon-checksum true --evidence-assets 'installed-tree.sha256'
+
+  registry:
+    needs: [identity, publish]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: ./.akros
+        with:
+          task: binary-only
+      - uses: aviorstudio/gdam-actions/publish@3a46007e296e60e15a4ad47727ad33046e52e6ea
+        with:
+          tag: ${{ needs.identity.outputs.tag }}
+          asset: ${{ needs.publish.outputs.asset }}
+          api-key: ${{ secrets.GDAM_API_KEY }}
