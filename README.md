@@ -1,4 +1,4 @@
-<!-- Generated from private documentation source. Do not edit directly. Source SHA256: 4e0c94c0b2ca99886491d2594e7111103590381c6dc0a0daac8cbe227d61c093 -->
+<!-- Generated from private documentation source. Do not edit directly. Source SHA256: d1aa31ee6b9bb2261aaaedb701221dba900138814896a89efa7a9d8ccd10937d -->
 
 # gd-telemetry
 
@@ -108,4 +108,4 @@ mise run build
 mise run test
 ```
 
-`mise run help` lists the implemented commands offline. Mise pins SDK versions; the canonical generated Mise task block pins the shared cookbook. `mise run build` packages and verifies outputs, and `mise run test` runs the declared checks without rebuilding. Run `mise run build` again after changing source before packaged integration or browser tests. `mise run fmt` formats addon and test source; intentional invalid fixtures remain unchanged. `mise run clean` removes declared generated outputs.
+`mise run help` lists the implemented commands offline. `mise.toml` pins SDK versions. Akros verifies the release pin and packages the reviewed file list in `package.files`. `mise run build` packages and verifies outputs, and `mise run test` runs the declared checks without rebuilding. Run `mise run build` again after changing source before packaged integration or browser tests. `mise run fmt` formats addon and test source; intentional invalid fixtures remain unchanged. `mise run clean` removes declared generated outputs.

@@ -1,78 +1,83 @@
-version: 2
 updates:
-- package-ecosystem: github-actions
-  directory: /
-  schedule:
-    interval: weekly
-    day: monday
-    time: "09:01"
-    timezone: Etc/UTC
+- cooldown:
+    default-days: 3
+    exclude:
+    - nicodes/akros*
+  directories:
+  - /
+  - /.akros
   groups:
-    routine-updates:
+    akros:
       patterns:
-      - '*'
+      - nicodes/akros*
+    managed-releases:
       exclude-patterns:
-      - nicodes/tools/*
+      - nicodes/akros*
+      patterns:
       - nicodes/cicd/*
       - nicodes/komizo-actions/*
       - aviorstudio/gdam-actions/*
-      - '*clerk*'
-      - '*pocketbase*'
-      - '*crypto*'
-      - '*jsonwebtoken*'
-      - '*jose*'
-      - '*oauth*'
-      - '*openid*'
-      - '*passport*'
-      - '*bcrypt*'
-      - '*argon2*'
-      - '@noble/*'
-      - '*prisma*'
-      - '*drizzle*'
-      - '*migrate*'
+      update-types:
+      - minor
+      - patch
+    routine-updates:
+      exclude-patterns:
+      - nicodes/cicd/*
+      - nicodes/komizo-actions/*
+      - aviorstudio/gdam-actions/*
+      - "*clerk*"
+      - "*pocketbase*"
+      - "*crypto*"
+      - "*jsonwebtoken*"
+      - "*jose*"
+      - "*oauth*"
+      - "*openid*"
+      - "*passport*"
+      - "*bcrypt*"
+      - "*argon2*"
+      - "@noble/*"
+      - "*prisma*"
+      - "*drizzle*"
+      - "*migrate*"
       - modernc.org/sqlite
       - github.com/jackc/pgx/*
       - github.com/go-sql-driver/mysql
       - go.mongodb.org/mongo-driver/*
-      update-types:
-      - minor
-      - patch
-    managed-releases:
+      - nicodes/akros*
       patterns:
-      - nicodes/tools/*
-      - nicodes/cicd/*
-      - nicodes/komizo-actions/*
-      - aviorstudio/gdam-actions/*
+      - "*"
       update-types:
       - minor
       - patch
     security-fixes:
       applies-to: security-updates
-      patterns:
-      - '*'
       exclude-patterns:
-      - nicodes/tools/*
       - nicodes/cicd/*
       - nicodes/komizo-actions/*
       - aviorstudio/gdam-actions/*
-      - '*clerk*'
-      - '*pocketbase*'
-      - '*crypto*'
-      - '*jsonwebtoken*'
-      - '*jose*'
-      - '*oauth*'
-      - '*openid*'
-      - '*passport*'
-      - '*bcrypt*'
-      - '*argon2*'
-      - '@noble/*'
-      - '*prisma*'
-      - '*drizzle*'
-      - '*migrate*'
+      - "*clerk*"
+      - "*pocketbase*"
+      - "*crypto*"
+      - "*jsonwebtoken*"
+      - "*jose*"
+      - "*oauth*"
+      - "*openid*"
+      - "*passport*"
+      - "*bcrypt*"
+      - "*argon2*"
+      - "@noble/*"
+      - "*prisma*"
+      - "*drizzle*"
+      - "*migrate*"
       - modernc.org/sqlite
       - github.com/jackc/pgx/*
       - github.com/go-sql-driver/mysql
       - go.mongodb.org/mongo-driver/*
+      - nicodes/akros*
+      patterns:
+      - "*"
   open-pull-requests-limit: 5
-  cooldown:
-    default-days: 3
+  package-ecosystem: github-actions
+  schedule:
+    interval: daily
+version: 2
