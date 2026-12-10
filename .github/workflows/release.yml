@@ -90,12 +90,9 @@ jobs:
     needs: [identity, accept]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-
     permissions:
       contents: write
       attestations: read
-    outputs:
-      asset: ${{ steps.release.outputs.asset }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -107,28 +104,7 @@ jobs:
         with:
           name: release-assets
           path: release-dist
-      - id: release
-        env:
+      - env:
           TAG: ${{ needs.identity.outputs.tag }}
           GH_TOKEN: ${{ github.token }}
         run: akros release publish --tag "$TAG" --assets release-dist --addon '@aviorstudio_gd-telemetry' --addon-checksum true --evidence-assets 'installed-tree.sha256'
-
-  registry:
-    needs: [identity, publish]
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      - uses: ./.akros
-        with:
-          task: binary-only
-      - uses: aviorstudio/gdam-actions/publish@3a46007e296e60e15a4ad47727ad33046e52e6ea
-        with:
-          tag: ${{ needs.identity.outputs.tag }}
-          asset: ${{ needs.publish.outputs.asset }}
-          api-key: ${{ secrets.GDAM_API_KEY }}
