@@ -16,7 +16,6 @@ updates:
       patterns:
       - nicodes/cicd/*
       - nicodes/komizo-actions/*
-      - aviorstudio/gdam-actions/*
       update-types:
       - minor
       - patch
@@ -24,7 +23,6 @@ updates:
       exclude-patterns:
       - nicodes/cicd/*
       - nicodes/komizo-actions/*
-      - aviorstudio/gdam-actions/*
       - "*clerk*"
       - "*pocketbase*"
       - "*crypto*"
@@ -54,7 +52,6 @@ updates:
       exclude-patterns:
       - nicodes/cicd/*
       - nicodes/komizo-actions/*
-      - aviorstudio/gdam-actions/*
       - "*clerk*"
       - "*pocketbase*"
       - "*crypto*"
