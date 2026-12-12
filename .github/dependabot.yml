@@ -15,14 +15,12 @@ updates:
       - nicodes/akros*
       patterns:
       - nicodes/cicd/*
-      - nicodes/komizo-actions/*
       update-types:
       - minor
       - patch
     routine-updates:
       exclude-patterns:
       - nicodes/cicd/*
-      - nicodes/komizo-actions/*
       - "*clerk*"
       - "*pocketbase*"
       - "*crypto*"
@@ -51,7 +49,6 @@ updates:
       applies-to: security-updates
       exclude-patterns:
       - nicodes/cicd/*
-      - nicodes/komizo-actions/*
       - "*clerk*"
       - "*pocketbase*"
       - "*crypto*"

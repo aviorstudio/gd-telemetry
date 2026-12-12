@@ -38,14 +38,14 @@ url = "https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot
 url_api = "https://api.github.com/repos/godotengine/godot/releases/assets/519687862"
 
 [[tools."github:nicodes/akros"]]
-version = "0.0.30"
+version = "0.5.1"
 backend = "github:nicodes/akros"
-specifiers = ["0.0.30"]
+specifiers = ["0.5.1"]
 
 [tools."github:nicodes/akros"."platforms.linux-x64"]
-checksum = "sha256:65fd82520c91fe881fb52df0537e1381dd524b89c6892d401e0118da9d6c068d"
-url = "https://github.com/nicodes/akros/releases/download/v0.0.30/akros-v0.0.30-x86_64-unknown-linux-musl.tar.gz"
-url_api = "https://api.github.com/repos/nicodes/akros/releases/assets/863585409"
+checksum = "sha256:d5d62456473899b8fb9182cd0fe22a9342098600a2c72a9115a3ed5f6534cb0a"
+url = "https://github.com/nicodes/akros/releases/download/v0.5.1/akros-v0.5.1-x86_64-unknown-linux-musl.tar.gz"
+url_api = "https://api.github.com/repos/nicodes/akros/releases/assets/872142804"
 provenance = "github-attestations"
 
 [[tools.gitleaks]]
