@@ -8,3 +8,8 @@ validate_stale = true
 required_checks = []
 sensitive = ["*clerk*", "*pocketbase*", "*crypto*", "*jsonwebtoken*", "*jose*", "*oauth*", "*openid*", "*passport*", "*bcrypt*", "*argon2*", "@noble/*", "*prisma*", "*drizzle*", "*migrate*", "modernc.org/sqlite", "github.com/jackc/pgx/*", "github.com/go-sql-driver/mysql", "go.mongodb.org/mongo-driver/*"]
 managed = ["nicodes/komizo/*"]
+
+[project]
+name = "Godot Addons"
+kind = "package"
+component = "gd-telemetry"
