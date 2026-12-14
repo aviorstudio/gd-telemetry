@@ -52,21 +52,16 @@ jobs:
         env:
           AKROS_BASE: ${{ inputs.source }}
           AKROS_HEAD: ${{ inputs.head }}
-        run: |
-          set -euo pipefail
-          test "$GITHUB_ACTOR" = 'github-actions[bot]'
-          test "$GITHUB_REF" = refs/heads/main
-          test "$GITHUB_SHA" = "$AKROS_BASE"
-          test "$(git rev-parse HEAD)" = "$AKROS_BASE"
-          [[ "$AKROS_HEAD" =~ ^[0-9a-f]{40}$ ]]
-          git -c user.name=Akros -c user.email=akros@example.invalid -c commit.gpgsign=false \
-            merge --no-ff --no-edit "$AKROS_HEAD"
-          test "$(git show -s --format=%P HEAD)" = "$AKROS_BASE $AKROS_HEAD"
-          printf 'tree=%s\n' "$(git show -s --format=%T HEAD)" >> "$GITHUB_OUTPUT"
+        uses: ./.akros
+        with:
+          task: prepare-merge
       - uses: ./.akros
-      - run: mise run setup
-      - run: mise run build
-      - run: mise run test
+      - name: Setup
+        run: mise run setup
+      - name: Build
+        run: mise run build
+      - name: Test
+        run: mise run test
       - name: Validated tree ${{ steps.merge.outputs.tree }}
         if: inputs.head != ''
         env:
