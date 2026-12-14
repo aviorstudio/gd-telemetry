@@ -1,8 +1,8 @@
 name: Akros
-description: Set up the app's pinned Akros toolchain
+description: Prepare dependency merges or set up the pinned Akros toolchain
 inputs:
   task:
-    description: Setup, binary-only, or attest mode
+    description: Setup, binary-only, prepare-merge, or attest mode
     default: setup
   cache:
     description: Space-separated caches for the app
@@ -10,10 +10,15 @@ inputs:
   subject-path:
     description: Files to attest in attest mode
     default: ""
+outputs:
+  tree:
+    description: Git tree SHA of the prepared dependency merge
+    value: ${{ steps.app.outputs.tree }}
 runs:
   using: composite
   steps:
-    - uses: nicodes/akros/actions/app@af473aaceae5e826d28672d6c8f726e6c60c2b4a  # v0.7.0
+    - uses: nicodes/akros/actions/app@110fd7dfd042fba10ffc7b290a8df4adb298008b  # v0.8.0
+      id: app
       with:
         task: ${{ inputs.task }}
         cache: ${{ inputs.cache }}
