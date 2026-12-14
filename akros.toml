@@ -1,5 +1,8 @@
-version = 1
-stack = "godot-addon"
+version = 2
+
+[[recipes]]
+name = "godot-addon"
+path = "addon"
 
 [merge]
 mode = "auto"
