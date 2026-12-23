@@ -17,7 +17,7 @@ outputs:
 runs:
   using: composite
   steps:
-    - uses: nicodes/akros/actions/app@cfba05f1eca634747a65ee57b1c6eacf759cc2a7  # v0.9.0
+    - uses: nicodes/akros/actions/app@49ec921dffbea8fad079172f5a8057da4912b80a  # v0.10.1
       id: app
       with:
         task: ${{ inputs.task }}
