@@ -4,6 +4,9 @@ version = 2
 name = "godot-addon"
 path = "addon"
 
+[workflows]
+ci = "godot-addon"
+
 [merge]
 mode = "auto"
 max_group_size = 10
