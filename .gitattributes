@@ -1,0 +1,3 @@
+/.github/workflows/ci.yml text eol=lf
+/.github/workflows/merge.yml text eol=lf
+/.github/workflows/release.yml text eol=lf
